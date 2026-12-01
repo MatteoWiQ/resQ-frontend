@@ -122,6 +122,13 @@ export type Language = typeof LANGUAGES[number];
         flex-direction: column;
       }
     }
+
+    @media (pointer: coarse) {
+      .idioma-btn {
+        min-width: 44px;
+        min-height: 44px;
+      }
+    }
   `],
 })
 export class LanguageSwitcherComponent {

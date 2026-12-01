@@ -41,6 +41,7 @@ export class SelectorUbicacionComponent implements AfterViewInit, OnDestroy {
   private mapa?: L.Map;
   private marcador?: L.Marker;
   private solicitud?: Subscription;
+  private observador?: ResizeObserver;
 
   ngAfterViewInit(): void {
     this.mapa = L.map(this.mapaRef.nativeElement, {
@@ -62,11 +63,16 @@ export class SelectorUbicacionComponent implements AfterViewInit, OnDestroy {
       this.colocarMarcador(this.latitud() as number, this.longitud() as number, false);
     }
 
+    if (typeof ResizeObserver !== 'undefined') {
+      this.observador = new ResizeObserver(() => this.mapa?.invalidateSize());
+      this.observador.observe(this.mapaRef.nativeElement);
+    }
     requestAnimationFrame(() => this.mapa?.invalidateSize());
   }
 
   ngOnDestroy(): void {
     this.solicitud?.unsubscribe();
+    this.observador?.disconnect();
     this.mapa?.remove();
   }
 
@@ -115,9 +121,9 @@ export class SelectorUbicacionComponent implements AfterViewInit, OnDestroy {
         title: this.translate.t('shared.ubicacionSeleccionada'),
         icon: L.divIcon({
           className: 'resq-marker',
-          html: '<span class="resq-marker__pin" style="background-color: #237a57"></span>',
-          iconSize: [28, 28],
-          iconAnchor: [14, 28],
+          html: '<span class="resq-marker__pin" style="background-color: #237a57; margin: 8px"></span>',
+          iconSize: [44, 44],
+          iconAnchor: [22, 36],
         }),
       }).addTo(this.mapa);
 

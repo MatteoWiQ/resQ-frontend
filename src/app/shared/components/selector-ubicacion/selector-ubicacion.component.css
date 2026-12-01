@@ -67,10 +67,12 @@
 }
 
 .selector__coords {
+  min-width: 0;
   margin: 0;
   font-family: ui-monospace, 'Courier New', monospace;
   font-size: 0.8rem;
   color: var(--text);
+  overflow-wrap: anywhere;
 }
 
 .selector__quitar {
@@ -88,4 +90,17 @@
 .selector__quitar:hover {
   color: var(--primary);
   background: var(--panel-soft);
+}
+
+@media (pointer: coarse) {
+  .selector__mi-ubicacion,
+  .selector__quitar {
+    min-height: 44px;
+  }
+
+  .selector ::ng-deep .leaflet-control-zoom a {
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
+  }
 }

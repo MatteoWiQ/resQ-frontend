@@ -410,6 +410,22 @@
   }
 }
 
+@media (pointer: coarse) {
+  .icono-btn,
+  .avatar-btn,
+  .menu-toggle {
+    width: 44px;
+    height: 44px;
+  }
+
+  .menu-cuenta-idioma button,
+  .idioma-suelto button,
+  .menu-cuenta a,
+  .menu-cuenta-salir {
+    min-height: 44px;
+  }
+}
+
 /* En los telefonos mas angostos queda solo el icono de la marca. */
 @media (max-width: 420px) {
   .marca-nombre {
