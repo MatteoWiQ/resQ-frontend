@@ -46,23 +46,29 @@
       @if (vista() === 'mis-casos') {
         <!-- ============ Mis casos ============ -->
         <div class="filtros">
-          <label for="filtroEstado">{{ 'gestionCasos.filtro.estado' | translate }}</label>
-          <select
-            id="filtroEstado"
-            [ngModel]="filtroEstado()"
-            (ngModelChange)="cambiarFiltroEstado($event)"
-          >
-            <option value="">{{ 'gestionCasos.filtro.todos' | translate }}</option>
-            @for (estado of estadosPosibles; track estado) {
-              <option [value]="estado">{{ etiquetaEstado(estado) }}</option>
-            }
-          </select>
+          <div class="filtro-campo">
+            <label for="filtroEstado">{{ 'gestionCasos.filtro.estado' | translate }}</label>
+            <select
+              id="filtroEstado"
+              [ngModel]="filtroEstado()"
+              (ngModelChange)="cambiarFiltroEstado($event)"
+            >
+              <option value="">{{ 'gestionCasos.filtro.todos' | translate }}</option>
+              @for (estado of estadosPosibles; track estado) {
+                <option [value]="estado">{{ etiquetaEstado(estado) }}</option>
+              }
+            </select>
+          </div>
 
-          <label for="filtroDesde">{{ 'gestionCasos.filtro.desde' | translate }}</label>
-          <input id="filtroDesde" type="date" [ngModel]="filtroDesde()" (ngModelChange)="filtroDesde.set($event)" />
+          <div class="filtro-campo">
+            <label for="filtroDesde">{{ 'gestionCasos.filtro.desde' | translate }}</label>
+            <input id="filtroDesde" type="date" [ngModel]="filtroDesde()" (ngModelChange)="filtroDesde.set($event)" />
+          </div>
 
-          <label for="filtroHasta">{{ 'gestionCasos.filtro.hasta' | translate }}</label>
-          <input id="filtroHasta" type="date" [ngModel]="filtroHasta()" (ngModelChange)="filtroHasta.set($event)" />
+          <div class="filtro-campo">
+            <label for="filtroHasta">{{ 'gestionCasos.filtro.hasta' | translate }}</label>
+            <input id="filtroHasta" type="date" [ngModel]="filtroHasta()" (ngModelChange)="filtroHasta.set($event)" />
+          </div>
         </div>
 
         @if (cargandoCasos()) {

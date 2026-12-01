@@ -4,7 +4,22 @@
 
 .guide-page {
   max-width: 940px;
+  min-width: 0;
   margin: 72px auto 0;
+}
+
+.guide-header,
+.guide-step > *,
+.guide-action > * {
+  min-width: 0;
+}
+
+.guide-header h1,
+.guide-header p,
+.guide-step h2,
+.guide-step p,
+.guide-action h2 {
+  overflow-wrap: anywhere;
 }
 
 .guide-header {

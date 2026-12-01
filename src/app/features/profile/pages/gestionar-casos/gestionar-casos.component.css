@@ -99,12 +99,14 @@ textarea:focus {
 /* ============ Tabs ============ */
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 20px;
   border-bottom: 1px solid #ddd;
 }
 
 .tab {
+  min-height: 44px;
   padding: 0.7rem 1.1rem;
   border: none;
   background: transparent;
@@ -123,15 +125,42 @@ textarea:focus {
 /* ============ Filtros ============ */
 .filtros {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px 16px;
   align-items: end;
   margin-bottom: 20px;
 }
 
+.filtro-campo {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.filtro-campo input,
+.filtro-campo select {
+  min-width: 0;
+  min-height: 44px;
+}
+
 @media (max-width: 640px) {
+  .tabs {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tab {
+    width: 100%;
+    text-align: left;
+  }
+
   .filtros {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filtro-campo input,
+  .filtro-campo select {
+    font-size: 16px;
   }
 }
 
@@ -330,8 +359,36 @@ textarea:focus {
   text-decoration: none;
 }
 
+.casos-card,
+.brand,
+.brand-name {
+  min-width: 0;
+}
+
+h1,
+.subtitle,
+.confirmacion,
+.caso-tipo {
+  overflow-wrap: anywhere;
+}
+
+.btn-accion,
+.btn-volver {
+  min-height: 44px;
+}
+
 @media (max-width: 640px) {
+  .casos-page {
+    padding: 16px;
+  }
+
   .casos-card {
     padding: 32px 24px;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
   }
 }

@@ -64,8 +64,8 @@
 }
 
 .fila input {
-  flex: 1;
-  min-width: 200px;
+  flex: 1 1 200px;
+  min-width: 0;
   padding: 10px 12px;
   border-radius: 10px;
   border: 1px solid var(--border);
@@ -91,8 +91,8 @@
 }
 
 .buscador-conversaciones input {
-  flex: 1;
-  min-width: 200px;
+  flex: 1 1 200px;
+  min-width: 0;
   padding: 10px 12px;
   border-radius: 10px;
   border: 1px solid var(--border);
@@ -251,12 +251,79 @@
   white-space: nowrap;
 }
 
+.chat-container,
+.nueva-conversacion,
+.chat-item,
+.lista-org li > span {
+  min-width: 0;
+}
+
+.chat-head h1,
+.hint,
+.error,
+.etiqueta {
+  overflow-wrap: anywhere;
+}
+
+.avatar {
+  flex: 0 0 44px;
+}
+
+.lista-org li {
+  flex-wrap: wrap;
+}
+
+.lista-org li > span {
+  flex: 1 1 180px;
+  overflow-wrap: anywhere;
+}
+
+.info h3 {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+
+.info p {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.pestanas {
+  flex-wrap: wrap;
+}
+
 @media (max-width: 640px) {
+  .chat-page {
+    gap: 20px;
+    padding: 16px;
+  }
+
+  .chat-container {
+    padding: 20px;
+  }
+
   .chat-item {
     flex-wrap: wrap;
   }
 
+  .fila input,
+  .buscador-conversaciones input {
+    font-size: 16px;
+  }
+
   .fecha {
     width: 100%;
+    white-space: normal;
+  }
+}
+
+@media (pointer: coarse) {
+  .btn-buscar,
+  .pestana,
+  .btn-archivar,
+  .btn-abrir {
+    min-height: 44px;
   }
 }

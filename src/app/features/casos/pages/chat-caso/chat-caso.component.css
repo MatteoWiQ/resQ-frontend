@@ -193,6 +193,7 @@
 
 .btn-secundario,
 .btn-enviar {
+  min-height: 44px;
   padding: 10px 16px;
   border-radius: 12px;
   font-weight: 600;
@@ -225,20 +226,44 @@
   clip: rect(0 0 0 0);
 }
 
+.chat-card,
+.chat-cabecera > *,
+.participantes,
+.mensaje {
+  min-width: 0;
+}
+
+.chat-cabecera h1,
+.subtitulo,
+.participante-nombre,
+.presencia,
+.emisor,
+.ubicacion {
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 600px) {
   .chat-caso-page {
     padding: 16px;
   }
 
   .chat-card {
-    padding: 18px;
+    padding: 20px;
   }
 
   .mensaje {
     max-width: 88%;
   }
 
-  .btn-secundario span {
-    display: none;
+  .redactar textarea {
+    font-size: 16px;
+  }
+
+  .acciones {
+    justify-content: stretch;
+  }
+
+  .acciones button {
+    flex: 1 1 140px;
   }
 }

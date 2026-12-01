@@ -242,7 +242,7 @@ textarea:focus {
 
 .datos {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: 10px 16px;
   margin: 0 0 24px;
 }
@@ -254,16 +254,51 @@ textarea:focus {
 }
 
 .datos dd {
+  min-width: 0;
   margin: 0;
-  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .descripcion {
   white-space: pre-line;
 }
 
+.organizacion-card,
+.brand,
+.brand-name {
+  min-width: 0;
+}
+
+h1,
+.subtitle,
+.confirmacion,
+.aviso,
+.brand-name {
+  overflow-wrap: anywhere;
+}
+
+input,
+select,
+textarea {
+  min-width: 0;
+}
+
 @media (max-width: 640px) {
+  .organizacion-page {
+    padding: 16px;
+  }
+
   .organizacion-card {
     padding: 32px 24px;
+  }
+
+  .datos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
   }
 }

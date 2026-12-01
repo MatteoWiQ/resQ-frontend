@@ -230,8 +230,66 @@
   font-size: 0.85rem;
 }
 
+.conversacion-card,
+.conversacion-head h1,
+.burbuja,
+.adjunto,
+.adjunto-elegido {
+  min-width: 0;
+}
+
+.conversacion-head h1,
+.remitente,
+.adjunto a,
+.adjunto ::ng-deep a,
+.adjunto-elegido span {
+  overflow-wrap: anywhere;
+}
+
+.barra-formato,
+.pie,
+.adjunto-elegido {
+  flex-wrap: wrap;
+}
+
+.adjunto-elegido span {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
 @media (max-width: 640px) {
+  .conversacion-page {
+    padding: 16px;
+  }
+
+  .conversacion-card {
+    padding: 20px;
+  }
+
   .burbuja {
     max-width: 100%;
+  }
+
+  .redactar textarea {
+    font-size: 16px;
+  }
+}
+
+@media (pointer: coarse) {
+  .btn-formato {
+    width: 44px;
+    height: 44px;
+  }
+
+  .adjuntar span {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .btn-eliminar,
+  .btn-quitar {
+    min-height: 44px;
+    padding: 8px 0;
   }
 }

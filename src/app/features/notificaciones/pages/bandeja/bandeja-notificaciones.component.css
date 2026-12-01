@@ -3,5 +3,13 @@
   gap: 24px;
   padding: 24px;
   max-width: 900px;
+  min-width: 0;
   margin: 0 auto;
+}
+
+@media (max-width: 640px) {
+  .bandeja-page {
+    gap: 20px;
+    padding: 16px;
+  }
 }

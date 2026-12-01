@@ -6,6 +6,20 @@
   padding: 48px 0 24px;
 }
 
+.hero-texto,
+.puerta,
+.diapositiva-info > * {
+  min-width: 0;
+}
+
+.hero-texto h1,
+.puerta-titulo,
+.puerta-descripcion,
+.diapositiva-titulo,
+.diapositiva-meta {
+  overflow-wrap: anywhere;
+}
+
 .hero-texto h1 {
   margin: 0 0 18px;
   font-family: var(--font-titulos);

@@ -433,9 +433,9 @@ export class CasosComponent implements OnInit, AfterViewInit {
     return L.divIcon({
       className: 'punto-caso-icono',
       html: `<span class="${clases.join(' ')}"><span class="visually-hidden">${escaparHtml(texto)}</span></span>`,
-      iconSize: [24, 24],
-      iconAnchor: [12, 12],
-      popupAnchor: [0, -12],
+      iconSize: [44, 44],
+      iconAnchor: [22, 22],
+      popupAnchor: [0, -22],
     });
   }
 

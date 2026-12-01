@@ -16,6 +16,16 @@
   align-items: center;
 }
 
+.orgs-texto,
+.org {
+  min-width: 0;
+}
+
+.orgs-texto,
+.org-nombre {
+  overflow-wrap: anywhere;
+}
+
 .orgs-texto h2 {
   margin: 0 0 8px;
   font-family: var(--font-titulos);

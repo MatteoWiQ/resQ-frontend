@@ -68,7 +68,9 @@
 }
 
 .tarjeta-texto {
+  min-width: 0;
   padding: 16px 18px 18px;
+  overflow-wrap: anywhere;
 }
 
 .tarjeta-texto h3 {
@@ -96,7 +98,7 @@
   }
 
   .tarjeta {
-    grid-template-columns: 140px 1fr;
+    grid-template-columns: 140px minmax(0, 1fr);
     grid-template-rows: none;
   }
 

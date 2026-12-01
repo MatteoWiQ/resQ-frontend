@@ -245,10 +245,12 @@
 }
 
 .casos-page .tarjeta-caso-texto {
+  flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  overflow-wrap: anywhere;
 }
 
 .casos-page .insignia-caso {
@@ -390,6 +392,8 @@
 
 /* Puntos del mapa por estado */
 .casos-page .punto-caso-icono {
+  display: grid;
+  place-items: center;
   background: none;
   border: 0;
 }
@@ -398,7 +402,7 @@
   display: block;
   width: 18px;
   height: 18px;
-  margin: 3px;
+  margin: 0;
   border-radius: 999px;
   border: 3px solid #fff;
   box-shadow: 0 2px 6px rgba(9, 48, 40, 0.35);
@@ -441,7 +445,8 @@
 
 .casos-page .popup-caso .leaflet-popup-content {
   margin: 0;
-  width: 260px !important;
+  width: min(260px, calc(100vw - 80px)) !important;
+  max-width: calc(100vw - 80px);
 }
 
 .casos-page .vista-previa-foto {
@@ -549,5 +554,41 @@
   .casos-page .tarjeta-caso-foto {
     width: 88px;
     height: 88px;
+  }
+}
+
+.casos-page .vista-previa-texto,
+.casos-page .vista-previa-titulo,
+.casos-page .vista-previa-meta {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.casos-page .lista-orden select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.casos-page .buscar-zona,
+.casos-page .leyenda {
+  max-width: calc(100% - 32px);
+}
+
+@media (pointer: coarse) {
+  .casos-page .selector-vista button,
+  .casos-page .lista-orden select,
+  .casos-page .boton-secundario,
+  .casos-page .vista-previa-enlace {
+    min-height: 44px;
+  }
+
+  .casos-page .enlace-boton,
+  .casos-page .vista-previa-enlace {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .casos-page .enlace-boton {
+    min-height: 44px;
   }
 }

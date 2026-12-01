@@ -103,8 +103,33 @@ input:focus {
   width: 100%;
 }
 
+.login-card,
+.brand,
+.brand-name {
+  min-width: 0;
+}
+
+h1,
+.subtitle,
+.message,
+.brand-name {
+  overflow-wrap: anywhere;
+}
+
+input {
+  min-width: 0;
+}
+
 @media (max-width: 640px) {
+  .login-page {
+    padding: 16px;
+  }
+
   .login-card {
     padding: 32px 24px;
+  }
+
+  input {
+    font-size: 16px;
   }
 }

@@ -464,7 +464,7 @@
 
 .resumen dl div {
   display: grid;
-  grid-template-columns: 120px 1fr auto;
+  grid-template-columns: 120px minmax(0, 1fr) auto;
   gap: 8px;
   align-items: baseline;
 }
@@ -475,8 +475,10 @@
 }
 
 .resumen dd {
+  min-width: 0;
   margin: 0;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .resumen-descripcion {
@@ -650,6 +652,33 @@ a:focus-visible {
   font-weight: 700;
 }
 
+.reportar-lateral,
+.tarjeta,
+.consejos,
+.cuenta-nombre,
+.texto-suave {
+  min-width: 0;
+}
+
+.paso-titulo,
+.cuenta-nombre,
+.texto-suave,
+.aviso,
+.error {
+  overflow-wrap: anywhere;
+}
+
+.selector-grande ::ng-deep .resq-marker::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+
+.selector-grande ::ng-deep .selector__coords {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 /* ---------------------------------------------------------------- movil */
 
 @media (max-width: 900px) {
@@ -693,11 +722,31 @@ a:focus-visible {
     width: 100%;
   }
 
+  .campo input,
+  .campo textarea {
+    font-size: 16px;
+  }
+
   .resumen dl div {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
   .resumen dd {
     grid-column: 1;
+  }
+}
+
+@media (pointer: coarse) {
+  .opcion,
+  .guardar-salir,
+  .enlace-boton,
+  .selector-grande ::ng-deep .selector__mi-ubicacion,
+  .selector-grande ::ng-deep .selector__quitar {
+    min-height: 44px;
+  }
+
+  .enlace-boton {
+    display: inline-flex;
+    align-items: center;
   }
 }

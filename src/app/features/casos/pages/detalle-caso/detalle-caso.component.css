@@ -54,6 +54,7 @@
   display: flex;
   flex-direction: column;
   gap: 28px;
+  min-width: 0;
 }
 
 .detalle-page .detalle-foto {
@@ -241,6 +242,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
 }
 
 .detalle-page .tarjeta-lateral {
@@ -633,6 +635,31 @@
   font-weight: 600;
 }
 
+.detalle-page .tarjeta-lateral,
+.detalle-page .detalle-cabecera,
+.detalle-page .org-texto,
+.detalle-page .necesidad-acciones {
+  min-width: 0;
+}
+
+.detalle-page h1,
+.detalle-page .detalle-meta,
+.detalle-page .texto-suave,
+.detalle-page .telefono-numero,
+.detalle-page .org-texto strong,
+.detalle-page .mapa-pie {
+  overflow-wrap: anywhere;
+}
+
+.detalle-page .mapa-pie,
+.detalle-page .telefono-acciones {
+  flex-wrap: wrap;
+}
+
+.detalle-page .agregar-necesidad select {
+  min-width: 0;
+}
+
 /* ---------------------------------------------------------------- movil */
 
 @media (max-width: 960px) {
@@ -657,5 +684,57 @@
 
   .detalle-page .migas [aria-current] {
     max-width: 100%;
+  }
+
+  .detalle-page .relato {
+    padding: 16px;
+  }
+
+  .detalle-page .tarjeta-lateral {
+    padding: 18px;
+  }
+
+  .detalle-page .tarjeta-mapa {
+    padding: 0;
+  }
+
+  .detalle-page .necesidad,
+  .detalle-page .tarjeta-org,
+  .detalle-page .agregar-necesidad {
+    flex-wrap: wrap;
+  }
+
+  .detalle-page .necesidad-acciones {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .detalle-page .org-texto {
+    flex: 1 1 160px;
+  }
+
+  .detalle-page .org-contactar {
+    width: 100%;
+    margin-left: 0;
+    text-align: left;
+  }
+}
+
+@media (pointer: coarse) {
+  .detalle-page .boton-mini,
+  .detalle-page .boton-chico,
+  .detalle-page .agregar-necesidad select,
+  .detalle-page .enlace-boton {
+    min-height: 44px;
+  }
+
+  .detalle-page .boton-quitar {
+    width: 44px;
+    height: 44px;
+  }
+
+  .detalle-page .enlace-boton {
+    display: inline-flex;
+    align-items: center;
   }
 }

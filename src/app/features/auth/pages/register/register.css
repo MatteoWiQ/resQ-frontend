@@ -124,8 +124,35 @@ select.ng-invalid.ng-touched {
   width: 100%;
 }
 
+.register-card,
+.brand,
+.brand-name {
+  min-width: 0;
+}
+
+h1,
+.subtitle,
+.message,
+.brand-name {
+  overflow-wrap: anywhere;
+}
+
+input,
+select {
+  min-width: 0;
+}
+
 @media (max-width: 640px) {
+  .register-page {
+    padding: 16px;
+  }
+
   .register-card {
     padding: 32px 24px;
+  }
+
+  input,
+  select {
+    font-size: 16px;
   }
 }
