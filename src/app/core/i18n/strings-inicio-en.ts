@@ -3,7 +3,7 @@ export const inicioEn = {
   hero: {
     titulo: 'Every report brings an animal closer to safety.',
     descripcion:
-      'ResQ connects people who find an animal at risk with volunteers, shelters and vets in La Paz and El Alto.',
+      'ResQ connects people who find an animal at risk with volunteers, shelters and vets in Cochabamba.',
     reportar: {
       titulo: 'I found an animal at risk',
       descripcion: 'Upload a photo and mark where it is. It takes 2 minutes.',
@@ -83,6 +83,6 @@ export const inicioEn = {
     comoAyudar: 'How to help',
     organizaciones: 'Organizations',
     guia: 'Guide to report',
-    lema: 'Animal rescue network for La Paz and El Alto.',
+    lema: 'Cochabamba animal rescue network.',
   },
 };

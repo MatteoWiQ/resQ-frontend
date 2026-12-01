@@ -3,7 +3,7 @@ export const inicioEs = {
   hero: {
     titulo: 'Cada reporte acerca a un animal a un lugar seguro.',
     descripcion:
-      'ResQ conecta a quien encuentra un animal en riesgo con voluntarios, refugios y veterinarios de La Paz y El Alto.',
+      'ResQ conecta a quien encuentra un animal en riesgo con voluntarios, refugios y veterinarios de Cochabamba.',
     reportar: {
       titulo: 'Encontré un animal en riesgo',
       descripcion: 'Sube una foto y marca dónde está. Toma 2 minutos.',
@@ -85,6 +85,6 @@ export const inicioEs = {
     comoAyudar: 'Cómo ayudar',
     organizaciones: 'Organizaciones',
     guia: 'Guía para reportar',
-    lema: 'Red de rescate animal de La Paz y El Alto.',
+    lema: 'Red de rescate animal de Cochabamba.',
   },
 };
