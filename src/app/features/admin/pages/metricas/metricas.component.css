@@ -9,6 +9,7 @@
 }
 
 .card {
+  min-width: 0;
   padding: 32px;
   border-radius: 24px;
   background: var(--panel);
@@ -207,5 +208,14 @@ input[type='date'] {
 
   .card {
     padding: 20px;
+  }
+}
+
+@media (pointer: coarse) {
+  select,
+  input[type='date'],
+  .boton,
+  .comparar {
+    min-height: 44px;
   }
 }

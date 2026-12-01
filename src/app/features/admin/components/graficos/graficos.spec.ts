@@ -53,6 +53,21 @@ describe('graficos de metricas (HU-34)', () => {
       ]);
     });
 
+    it('abre el tooltip con clic o teclado en una categoria', async () => {
+      const fixture = await crear(GraficoBarrasComponent, entradas);
+      const raiz = fixture.nativeElement as HTMLElement;
+      const objetivos = raiz.querySelectorAll('rect.objetivo');
+
+      expect(objetivos[1].getAttribute('tabindex')).toBe('0');
+      objetivos[1].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      fixture.detectChanges();
+      expect(raiz.querySelector('.tooltip')?.textContent).toContain('Activos');
+
+      objetivos[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      fixture.detectChanges();
+      expect(raiz.querySelector('.tooltip')?.textContent).toContain('Nuevos voluntarios');
+    });
+
     it('ofrece los mismos datos en una tabla', async () => {
       const fixture = await crear(GraficoBarrasComponent, entradas);
 
@@ -91,6 +106,26 @@ describe('graficos de metricas (HU-34)', () => {
       });
 
       expect((fixture.nativeElement as HTMLElement).querySelectorAll('svg circle')).toHaveLength(1);
+    });
+
+    it('abre el tooltip de un tramo con clic o barra espaciadora', async () => {
+      const fixture = await crear(GraficoEvolucionComponent, {
+        titulo: 'Usuarios registrados, por día',
+        etiquetas: ['01/10', '02/10', '03/10'],
+        series: [{ nombre: 'Período A', valores: [1, 2, 3] }],
+      });
+      const raiz = fixture.nativeElement as HTMLElement;
+      const objetivos = raiz.querySelectorAll('rect.objetivo');
+
+      objetivos[1].dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      fixture.detectChanges();
+      expect(raiz.querySelector('.tooltip')?.textContent).toContain('02/10');
+
+      const espacio = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true });
+      objetivos[2].dispatchEvent(espacio);
+      fixture.detectChanges();
+      expect(raiz.querySelector('.tooltip')?.textContent).toContain('03/10');
+      expect(espacio.defaultPrevented).toBe(true);
     });
 
     it('si una serie es mas corta, el tramo que le falta se muestra con un guion', async () => {

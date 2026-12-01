@@ -57,6 +57,11 @@ svg {
   cursor: crosshair;
 }
 
+.objetivo:focus-visible {
+  stroke: var(--primary);
+  stroke-width: 2;
+}
+
 .tooltip {
   position: absolute;
   top: 36px;
@@ -100,7 +105,13 @@ summary {
   cursor: pointer;
 }
 
+.tabla-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 details table {
+  width: 100%;
   margin-top: 6px;
   border-collapse: collapse;
   color: var(--text);
@@ -116,4 +127,27 @@ details td {
 details th:first-child,
 details td:first-child {
   text-align: left;
+}
+
+@media (max-width: 600px) {
+  .tooltip {
+    left: 8px !important;
+    right: 8px;
+    min-width: 0;
+    max-width: calc(100% - 16px);
+    transform: none;
+    overflow-wrap: anywhere;
+  }
+
+  .tooltip-fila {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+}
+
+@media (pointer: coarse) {
+  summary {
+    min-height: 44px;
+    align-content: center;
+  }
 }

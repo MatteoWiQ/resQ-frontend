@@ -36,20 +36,26 @@
         <tspan [attr.x]="centroCategoria(i)" [attr.dy]="primera ? 0 : 13">{{ linea }}</tspan>
       }
     </text>
-    <!-- Objetivo de hover: toda la columna, mas grande que las barras. -->
+    <!-- Objetivo de hover/toque: toda la columna, mas grande que las barras. -->
     <rect
       class="objetivo"
+      role="button"
+      tabindex="0"
+      [attr.aria-label]="categoria"
       [attr.x]="inicioCategoria(i)"
       [attr.y]="margen.arriba"
       [attr.width]="anchoCategoria()"
       [attr.height]="alto - margen.arriba - margen.abajo"
       (mouseenter)="mostrar(i)"
+      (click)="mostrar(i)"
+      (keydown.enter)="mostrar(i)"
+      (keydown.space)="mostrar(i); $event.preventDefault()"
     />
   }
 </svg>
 
 @if (hover(); as detalle) {
-  <div class="tooltip" [style.left.%]="detalle.izquierda" aria-hidden="true">
+  <div class="tooltip" [style.left.%]="detalle.izquierda" role="status">
     <strong>{{ categorias()[detalle.indice] }}</strong>
     @for (serie of series(); track serie.nombre; let s = $index) {
       <div class="tooltip-fila">
@@ -63,24 +69,26 @@
 
 <details>
   <summary>{{ 'metricas.graficos.verTabla' | translate }}</summary>
-  <table>
-    <thead>
-      <tr>
-        <th></th>
-        @for (serie of series(); track serie.nombre) {
-          <th>{{ serie.nombre }}</th>
-        }
-      </tr>
-    </thead>
-    <tbody>
-      @for (categoria of categorias(); track categoria; let i = $index) {
+  <div class="tabla-scroll">
+    <table>
+      <thead>
         <tr>
-          <td>{{ categoria }}</td>
+          <th></th>
           @for (serie of series(); track serie.nombre) {
-            <td>{{ serie.valores[i] }}</td>
+            <th>{{ serie.nombre }}</th>
           }
         </tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @for (categoria of categorias(); track categoria; let i = $index) {
+          <tr>
+            <td>{{ categoria }}</td>
+            @for (serie of series(); track serie.nombre) {
+              <td>{{ serie.valores[i] }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 </details>

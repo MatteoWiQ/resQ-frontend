@@ -73,17 +73,23 @@
   @for (etiqueta of etiquetas(); track $index; let i = $index) {
     <rect
       class="objetivo"
+      role="button"
+      tabindex="0"
+      [attr.aria-label]="etiqueta"
       [attr.x]="inicioObjetivo(i)"
       [attr.y]="margen.arriba"
       [attr.width]="anchoObjetivo()"
       [attr.height]="alto - margen.arriba - margen.abajo"
       (mouseenter)="mostrar(i)"
+      (click)="mostrar(i)"
+      (keydown.enter)="mostrar(i)"
+      (keydown.space)="mostrar(i); $event.preventDefault()"
     />
   }
 </svg>
 
 @if (hover(); as detalle) {
-  <div class="tooltip" [style.left.%]="detalle.izquierda" aria-hidden="true">
+  <div class="tooltip" [style.left.%]="detalle.izquierda" role="status">
     <strong>{{ etiquetas()[detalle.indice] }}</strong>
     @for (serie of series(); track serie.nombre; let s = $index) {
       <div class="tooltip-fila">
@@ -100,24 +106,26 @@
 
 <details>
   <summary>{{ 'metricas.graficos.verTabla' | translate }}</summary>
-  <table>
-    <thead>
-      <tr>
-        <th>{{ 'metricas.graficos.tramo' | translate }}</th>
-        @for (serie of series(); track serie.nombre) {
-          <th>{{ serie.nombre }}</th>
-        }
-      </tr>
-    </thead>
-    <tbody>
-      @for (etiqueta of etiquetas(); track $index; let i = $index) {
+  <div class="tabla-scroll">
+    <table>
+      <thead>
         <tr>
-          <td>{{ etiqueta }}</td>
+          <th>{{ 'metricas.graficos.tramo' | translate }}</th>
           @for (serie of series(); track serie.nombre) {
-            <td>{{ valorEn(serie, i) }}</td>
+            <th>{{ serie.nombre }}</th>
           }
         </tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @for (etiqueta of etiquetas(); track $index; let i = $index) {
+          <tr>
+            <td>{{ etiqueta }}</td>
+            @for (serie of series(); track serie.nombre) {
+              <td>{{ valorEn(serie, i) }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
 </details>
