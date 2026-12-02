@@ -11,14 +11,16 @@
 # agregues un Disk (plan de pago). Las fotos subidas se pierden al apagar/reciclar
 # el servicio. Para el alcance academico se acepta; si se quisiera persistencia
 # habria que mover el storage a S3/Cloudinary (fuera de alcance).
+#
+# Nota 3 (monorepo): Render no tiene runtime nativo de Java; se usa Docker.
+# rootDir apunta a backend/ y dockerfilePath/dockerContext son relativos a rootDir.
 
 services:
   - type: web
     name: resq-backend
-    runtime: java
+    runtime: docker
     plan: free
-    buildCommand: ./mvnw clean package -DskipTests
-    startCommand: java -jar target/resq-backend-0.0.1-SNAPSHOT.jar
+    rootDir: backend
     autoDeploy: true
     healthCheckPath: /api/reportes
     envVars:
@@ -29,7 +31,7 @@ services:
       - key: DB_PASSWORD
         sync: false
       - key: JWT_SECRET
-        generateValue: true
+        sync: false
       - key: JWT_EXPIRATION_MS
         value: 86400000
       - key: FOTOS_DIR

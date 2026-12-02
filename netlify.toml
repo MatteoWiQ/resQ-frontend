@@ -4,6 +4,7 @@
 # El proxy evita tocar CORS en el backend: el navegador solo ve mismo-origen.
 
 [build]
+  base = "frontend"
   command = "npm ci && npm run build"
   publish = "dist/angular-frontend/browser"
 
@@ -12,7 +13,7 @@
   from = "/api/*"
   to = "https://resq-backend-ui24.onrender.com/api/:splat"
   status = 200
-  force = true
+  force = false
 
 # SPA fallback: rutas de Angular (ej: /login) sirven index.html.
 # Sin force=true para que los assets (.js/.css) existentes se sirvan como archivos.

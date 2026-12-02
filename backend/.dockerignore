@@ -3,4 +3,5 @@ target/
 *.md
 .idea/
 *.iml
-uploads/
+uploads/**
+!uploads/reportes/05ec250e-1495-47bc-adeb-443bb898f1e6.jpg
