@@ -103,4 +103,13 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(new ApiError(HttpStatus.CONFLICT.value(), mensaje, null));
     }
+
+    /** Evita que errores internos se reenvien a /error y se conviertan en un 401 falso. */
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiError> handleErrorInterno(Exception ex) {
+        logger.error("Error interno al procesar la solicitud ({})", ex.getClass().getSimpleName(), ex);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(new ApiError(HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                        "Error interno del servidor", null));
+    }
 }
