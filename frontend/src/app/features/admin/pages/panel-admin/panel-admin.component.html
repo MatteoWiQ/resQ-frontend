@@ -38,26 +38,12 @@
       </button>
     </div>
 
-
-<!-- Accesos rápidos del panel administrativo -->
-<div class="admin-accesos">
-
-  <a
-    routerLink="/admin/solicitudes-voluntarios"
-    class="admin-acceso admin-acceso-principal"
-  >
-    {{ 'admin.revisarSolicitudesVoluntarios' | translate }}
-  </a>
-
-  <a
-    routerLink="/admin/metricas"
-    class="admin-acceso admin-acceso-secundario"
-  >
-    {{ 'metricas.enlacePanel' | translate }}
-  </a>
-
-</div>
-
+    <p class="enlace-solicitudes">
+      <a routerLink="/admin/solicitudes-voluntarios">Revisar solicitudes de voluntarios</a>
+    </p>
+    <p class="enlace-solicitudes">
+      <a routerLink="/admin/metricas">{{ 'metricas.enlacePanel' | translate }}</a>
+    </p>
 
     <section id="seccion-usuarios" [hidden]="pestana() !== 'usuarios'">
       <h2 class="seccion">{{ 'admin.usuarios' | translate }}</h2>
