@@ -168,12 +168,6 @@ No hace falta definirlas para desarrollar: todas tienen un valor por defecto.
   actualizar el esquema). Si no quieres tocarla, define antes las variables de la
   [base local con Docker](#opcional-base-de-datos-local-con-docker).
 
-## Contratos de la API
-
-- [Paginación de reportes](docs/paginacion-reportes.md) (ST-01): `pagina` y `tamano`
-  opcionales en los listados de reportes.
-- [WebSocket](docs/websocket-contract.md): eventos en tiempo real del chat y notificaciones.
-
 ## Cuenta de administracion (demo)
 
 El panel de administracion exige rol `ADMIN`, asi que al levantar el proyecto
