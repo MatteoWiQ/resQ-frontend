@@ -267,8 +267,28 @@ public class ReporteController {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Reportes de un usuario (perfil). Incluye los rechazados: el autor necesita
+     * verlos. ST-01: con pagina= o tamano= responde paginado.
+     */
     @GetMapping("/usuario/{idUsuario}")
-    public ResponseEntity<List<Reporte>> obtenerReportesPorUsuario(@PathVariable Long idUsuario) {
+    public ResponseEntity<?> obtenerReportesPorUsuario(
+            @PathVariable Long idUsuario,
+            @RequestParam(name = "pagina", required = false) Integer pagina,
+            @RequestParam(name = "tamano", required = false) Integer tamano) {
+        if (!Paginacion.pedida(pagina, tamano)) {
+            return obtenerReportesPorUsuario(idUsuario);
+        }
+        logger.info("Listando reportes paginados del usuario ID: {} (pagina={}, tamano={})", idUsuario, pagina, tamano);
+        ResponseEntity<?> errorPagina = Paginacion.validar(pagina, tamano);
+        if (errorPagina != null) {
+            return errorPagina;
+        }
+        return ResponseEntity.ok(PaginaDTO.de(reporteRepository.findAll(
+                ReporteSpecs.deUsuario(idUsuario), Paginacion.pageable(pagina, tamano, null))));
+    }
+
+    public ResponseEntity<List<Reporte>> obtenerReportesPorUsuario(Long idUsuario) {
         logger.info("Listando reportes del usuario ID: {}", idUsuario);
         return ResponseEntity.ok(reporteRepository.findByIdUsuario(idUsuario));
     }
@@ -463,6 +483,22 @@ public class ReporteController {
      * organización verificada pueda elegir cuáles atender.
      */
     @GetMapping("/disponibles")
+    public ResponseEntity<?> obtenerDisponibles(
+            @RequestParam(name = "pagina", required = false) Integer pagina,
+            @RequestParam(name = "tamano", required = false) Integer tamano) {
+        if (!Paginacion.pedida(pagina, tamano)) {
+            return obtenerDisponibles();
+        }
+        logger.info("Listando casos disponibles paginados (pagina={}, tamano={})", pagina, tamano);
+        ResponseEntity<?> errorPagina = Paginacion.validar(pagina, tamano);
+        if (errorPagina != null) {
+            return errorPagina;
+        }
+        Specification<Reporte> filtro = ReporteSpecs.sinOrganizacion().and(ReporteSpecs.visibles());
+        return ResponseEntity.ok(PaginaDTO.de(reporteRepository.findAll(
+                filtro, Paginacion.pageable(pagina, tamano, null))));
+    }
+
     public ResponseEntity<List<Reporte>> obtenerDisponibles() {
         logger.info("Listando casos disponibles (sin organización asignada)");
         return ResponseEntity.ok(soloVisibles(reporteRepository.findByIdOrganizacionIsNull()));
@@ -476,7 +512,18 @@ public class ReporteController {
     public ResponseEntity<?> obtenerPorOrganizacion(
             @PathVariable Long idOrganizacion,
             @RequestParam(name = "estados", required = false) String estado,
-            @RequestParam(name = "orden", required = false) String orden) {
+            @RequestParam(name = "orden", required = false) String orden,
+            @RequestParam(name = "pagina", required = false) Integer pagina,
+            @RequestParam(name = "tamano", required = false) Integer tamano) {
+        return listarPorOrganizacion(idOrganizacion, estado, orden, pagina, tamano);
+    }
+
+    public ResponseEntity<?> obtenerPorOrganizacion(Long idOrganizacion, String estado, String orden) {
+        return listarPorOrganizacion(idOrganizacion, estado, orden, null, null);
+    }
+
+    private ResponseEntity<?> listarPorOrganizacion(Long idOrganizacion, String estado, String orden,
+                                                    Integer pagina, Integer tamano) {
 
         if (!puedeVerOrganizacion(idOrganizacion)) {
             logger.warn("Usuario sin permiso intentó ver casos de organización ID: {}", idOrganizacion);
@@ -497,6 +544,21 @@ public class ReporteController {
         }
 
         Sort sort = toSort(orden);
+
+        // ST-01: con pagina= o tamano= se responde paginado con los mismos filtros.
+        if (Paginacion.pedida(pagina, tamano)) {
+            ResponseEntity<?> errorPagina = Paginacion.validar(pagina, tamano);
+            if (errorPagina != null) {
+                return errorPagina;
+            }
+            Specification<Reporte> filtro = ReporteSpecs.deOrganizacion(idOrganizacion);
+            if (!estados.isEmpty()) {
+                filtro = filtro.and(ReporteSpecs.estadoEn(estados));
+            }
+            return ResponseEntity.ok(PaginaDTO.de(reporteRepository.findAll(
+                    filtro, Paginacion.pageable(pagina, tamano, sort))));
+        }
+
         List<Reporte> reportes;
         if (!estados.isEmpty()) {
             reportes = sort == null
