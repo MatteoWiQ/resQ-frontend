@@ -60,6 +60,17 @@ Parámetros inválidos responden `400` con el formato de `ApiError`:
 }
 ```
 
+Si `pagina` o `tamano` no son números enteros (por ejemplo `pagina=abc` o
+`tamano=1.5`), también responde `400`:
+
+```json
+{
+  "status": 400,
+  "message": "Parametro invalido: pagina",
+  "errors": { "pagina": "debe ser un numero entero" }
+}
+```
+
 Los errores de `estado` y `orden` se validan igual que en el listado sin paginar.
 
 ## Implementación
@@ -68,5 +79,7 @@ Los errores de `estado` y `orden` se validan igual que en el listado sin paginar
 - `Paginacion` valida `pagina` y `tamano` y arma el `Pageable`.
 - `ReporteSpecs` expresa los filtros como `Specification`, para que el filtrado y
   el conteo se hagan en la base de datos y no en memoria.
-- Pruebas: `ReporteControllerPaginacionTest` (controlador) y
+- `GlobalExceptionHandler` convierte los parámetros con tipo inválido en `400`.
+- Pruebas: `ReporteControllerPaginacionTest` (controlador),
+  `ReporteControllerPaginacionHttpTest` (parámetros no numéricos por HTTP) y
   `ReporteSpecsPaginacionTest` (filtros y páginas contra H2 en memoria).
