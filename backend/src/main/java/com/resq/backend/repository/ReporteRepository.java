@@ -3,7 +3,6 @@ package com.resq.backend.repository;
 import com.resq.backend.entity.Reporte;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -11,8 +10,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface ReporteRepository extends JpaRepository<Reporte, Long>,
-        JpaSpecificationExecutor<Reporte> {
+public interface ReporteRepository extends JpaRepository<Reporte, Long> {
 
     /**
      * HU-24: el texto se busca contra la descripcion y el tipo de caso, que son los
