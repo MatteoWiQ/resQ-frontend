@@ -1,6 +1,7 @@
 package com.resq.backend.controller;
 
 import com.resq.backend.dto.ApiError;
+import com.resq.backend.dto.PaginaDTO;
 import com.resq.backend.dto.ReporteEstadoDTO;
 import com.resq.backend.dto.SeguimientoCasoRequestDTO;
 import com.resq.backend.entity.EstadoRevision;
@@ -9,6 +10,7 @@ import com.resq.backend.entity.Reporte;
 import com.resq.backend.entity.SeguimientoCaso;
 import com.resq.backend.repository.OrganizacionRepository;
 import com.resq.backend.repository.ReporteRepository;
+import com.resq.backend.repository.ReporteSpecs;
 import com.resq.backend.repository.SeguimientoCasoRepository;
 import com.resq.backend.security.UsuarioAutenticado;
 import com.resq.backend.service.ContactoReporteService;
@@ -19,6 +21,8 @@ import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -93,7 +97,16 @@ public class ReporteController {
             @RequestParam(name = "estado", required = false) String estado,
             @RequestParam(name = "busqueda", required = false) String busqueda,
             @RequestParam(name = "orden", required = false) String orden,
-            @RequestParam(name = "necesidad", required = false) String necesidad) {
+            @RequestParam(name = "necesidad", required = false) String necesidad,
+            @RequestParam(name = "pagina", required = false) Integer pagina,
+            @RequestParam(name = "tamano", required = false) Integer tamano) {
+        if (Paginacion.pedida(pagina, tamano)) {
+            return obtenerReportesPaginados(estado, busqueda, orden, necesidad, pagina, tamano);
+        }
+        return obtenerReportes(estado, busqueda, orden, necesidad);
+    }
+
+    public ResponseEntity<?> obtenerReportes(String estado, String busqueda, String orden, String necesidad) {
         ResponseEntity<?> respuesta = obtenerReportes(estado, busqueda, orden);
         if (necesidad == null || necesidad.isBlank() || necesidadCasoService == null
                 || !(respuesta.getBody() instanceof List<?> lista)) {
@@ -103,6 +116,45 @@ public class ReporteController {
         return ResponseEntity.ok(lista.stream()
                 .filter(r -> r instanceof Reporte reporte && ids.contains(reporte.getIdReporte()))
                 .toList());
+    }
+
+    /**
+     * ST-01: misma consulta que el listado sin paginar (estado, busqueda, orden,
+     * necesidad y sin rechazados), pero resuelta en la base y devuelta por paginas.
+     */
+    private ResponseEntity<?> obtenerReportesPaginados(String estado, String busqueda, String orden,
+                                                       String necesidad, Integer pagina, Integer tamano) {
+        logger.info("Listando reportes paginados. estado={}, busqueda={}, orden={}, necesidad={}, pagina={}, tamano={}",
+                estado, busqueda, orden, necesidad, pagina, tamano);
+
+        ResponseEntity<?> errorPagina = Paginacion.validar(pagina, tamano);
+        if (errorPagina != null) {
+            return errorPagina;
+        }
+        List<String> estados = parsearEstados(estado);
+        ResponseEntity<?> error = validarEstados(estados);
+        if (error != null) {
+            return error;
+        }
+        ResponseEntity<?> errorOrden = validarOrden(orden);
+        if (errorOrden != null) {
+            return errorOrden;
+        }
+
+        Specification<Reporte> filtro = ReporteSpecs.visibles();
+        if (!estados.isEmpty()) {
+            filtro = filtro.and(ReporteSpecs.estadoEn(estados));
+        }
+        String texto = busqueda == null ? "" : busqueda.trim();
+        if (!texto.isEmpty()) {
+            filtro = filtro.and(ReporteSpecs.contieneTexto(texto));
+        }
+        if (necesidad != null && !necesidad.isBlank() && necesidadCasoService != null) {
+            filtro = filtro.and(ReporteSpecs.idEn(necesidadCasoService.casosQueBuscan(necesidad)));
+        }
+
+        Pageable pageable = Paginacion.pageable(pagina, tamano, toSort(orden));
+        return ResponseEntity.ok(PaginaDTO.de(reporteRepository.findAll(filtro, pageable)));
     }
 
     public ResponseEntity<?> obtenerReportes(
