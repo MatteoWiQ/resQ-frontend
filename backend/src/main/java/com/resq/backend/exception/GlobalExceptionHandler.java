@@ -12,6 +12,7 @@ import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.server.ResponseStatusException;
@@ -91,6 +92,34 @@ public class GlobalExceptionHandler {
         logger.warn("JSON inválido en la petición: {}", ex.getMessage());
         return ResponseEntity.badRequest()
                 .body(new ApiError(HttpStatus.BAD_REQUEST.value(), "JSON inválido en el cuerpo de la petición", null));
+    }
+
+    /**
+     * Un parametro de la URL que no se puede convertir al tipo esperado (por
+     * ejemplo {@code ?pagina=abc} o {@code ?tamano=1.5}) es un error del cliente:
+     * responde 400 en lugar de caer en el 500 generico.
+     */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiError> handleParametroConTipoInvalido(MethodArgumentTypeMismatchException ex) {
+        String parametro = ex.getName();
+        logger.warn("Parametro con tipo invalido: {}={}", parametro, ex.getValue());
+        return ResponseEntity.badRequest()
+                .body(new ApiError(HttpStatus.BAD_REQUEST.value(),
+                        "Parametro invalido: " + parametro,
+                        Map.of(parametro, "debe ser " + tipoEsperado(ex.getRequiredType()))));
+    }
+
+    private static String tipoEsperado(Class<?> tipo) {
+        if (tipo == null) {
+            return "un valor valido";
+        }
+        if (tipo == Integer.class || tipo == int.class || tipo == Long.class || tipo == long.class) {
+            return "un numero entero";
+        }
+        if (Number.class.isAssignableFrom(tipo)) {
+            return "un numero";
+        }
+        return "un valor de tipo " + tipo.getSimpleName();
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
