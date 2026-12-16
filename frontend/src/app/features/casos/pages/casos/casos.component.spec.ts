@@ -72,7 +72,7 @@ describe('CasosComponent: lista + mapa (rediseño)', () => {
 
   function responder(casos: Reporte[]): TestRequest {
     const req = pedido();
-    req.flush(casos);
+    req.flush(pagina(casos));
     fixture.detectChanges();
     return req;
   }
