@@ -164,6 +164,10 @@ export class CasosComponent implements OnInit, AfterViewInit {
   private puntos = new Map<number, L.Marker>();
   private ajusteProgramatico = false;
   private vistaPrevia: L.Popup | null = null;
+    // ST-04: pagina actual, ultima consulta al backend y la carga de "Cargar mas" en curso.
+  private paginaActual = 0;
+  private ultimaConsulta: { clave: ClaveEstado; texto: string; necesidad: TipoNecesidad | null } | null = null;
+  private cargaMas: Subscription | null = null;
 
   constructor() {
     // En pantallas angostas se empieza por la lista; el mapa queda a un toque.
@@ -185,25 +189,33 @@ export class CasosComponent implements OnInit, AfterViewInit {
   }
 
   ngOnInit(): void {
-    this.consultas
+        this.consultas
       .pipe(
         distinctUntilChanged(
           (a, b) => a.clave === b.clave && a.texto === b.texto && a.necesidad === b.necesidad && a.intento === b.intento,
         ),
-        tap(() => {
+        tap(({ clave, texto, necesidad }) => {
+          // Un filtro nuevo cancela el "Cargar mas" pendiente y vuelve a la primera pagina.
+          this.cargaMas?.unsubscribe();
+          this.cargandoMas.set(false);
+          this.ultimaConsulta = { clave, texto, necesidad };
           this.cargando.set(true);
           this.error.set(false);
         }),
         switchMap(({ clave, texto, necesidad }) =>
-          this.reporteService.obtenerTodos(ESTADOS_POR_CLAVE[clave], { busqueda: texto, necesidad }).pipe(
-            map((casos) => ({ casos, error: false })),
-            catchError(() => of({ casos: [] as Reporte[], error: true })),
+          this.pedirPagina(clave, texto, necesidad, 0).pipe(
+            map((pagina) => ({ pagina, error: false })),
+            catchError(() => of({ pagina: null as Pagina<Reporte> | null, error: true })),
           ),
         ),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe(({ casos, error }) => {
+      .subscribe(({ pagina, error }) => {
+        const casos = pagina?.contenido ?? [];
         this.casos.set(casos);
+        this.total.set(pagina?.totalElementos ?? 0);
+        this.ultima.set(pagina?.ultima ?? true);
+        this.paginaActual = 0;
         this.error.set(error);
         this.cargando.set(false);
         if (this.seleccionado() !== null && !casos.some((c) => c.idReporte === this.seleccionado())) {
@@ -211,6 +223,8 @@ export class CasosComponent implements OnInit, AfterViewInit {
         }
         this.ajustarMapa();
       });
+
+    this.destroyRef.onDestroy(() => this.cargaMas?.unsubscribe());
 
     this.textoBuscado
       .pipe(debounceTime(ESPERA_BUSQUEDA_MS), takeUntilDestroyed(this.destroyRef))
@@ -285,6 +299,36 @@ export class CasosComponent implements OnInit, AfterViewInit {
   reintentar(): void {
     this.intento += 1;
     this.consultar();
+  }
+    /**
+   * ST-04: agrega la siguiente pagina. Mientras una carga esta en curso no se pide
+   * otra (evita peticiones duplicadas por doble clic) y no se repiten casos.
+   */
+  cargarMas(): void {
+    const consulta = this.ultimaConsulta;
+    if (!consulta || this.cargandoMas() || this.ultima()) {
+      return;
+    }
+    this.cargandoMas.set(true);
+    this.cargaMas = this.pedirPagina(consulta.clave, consulta.texto, consulta.necesidad, this.paginaActual + 1).subscribe({
+      next: (pagina) => {
+        const yaCargados = new Set(this.casos().map((c) => c.idReporte));
+        this.casos.update((actuales) => [
+          ...actuales,
+          ...pagina.contenido.filter((c) => !yaCargados.has(c.idReporte)),
+        ]);
+        this.paginaActual = pagina.pagina;
+        this.total.set(pagina.totalElementos);
+        this.ultima.set(pagina.ultima);
+        this.cargandoMas.set(false);
+      },
+      error: () => this.cargandoMas.set(false),
+    });
+  }
+
+  private pedirPagina(clave: ClaveEstado, texto: string, necesidad: TipoNecesidad | null, pagina: number) {
+    // El backend ordena por fecha; "Mas urgentes" y "Cercanos" se siguen ordenando en el navegador.
+    return this.reporteService.obtenerPagina(ESTADOS_POR_CLAVE[clave], { busqueda: texto, necesidad, orden: 'RECIENTES' }, pagina);
   }
 
   limpiarFiltros(): void {
