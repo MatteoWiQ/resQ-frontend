@@ -17,6 +17,8 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.TestPropertySource;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.cache.CacheManager;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -41,6 +43,7 @@ class OrganizacionCacheTest {
     @Autowired UsuarioRepository usuarios;
     @Autowired OrganizacionService servicio;
     @Autowired TestEntityManager em;
+    @Autowired CacheManager cacheManager;
 
     private Usuario usuario(String email) {
         Usuario u = new Usuario();
@@ -119,5 +122,10 @@ class OrganizacionCacheTest {
         assertThat(servicio.consultarDirectorio(null, null))
                 .extracting(Organizacion::getNombre)
                 .containsExactlyInAnyOrder("Refugio Alfa", "Refugio Beta");
+    }
+        /** Cada prueba empieza con la cache vacia: la base se reinicia, la cache no. */
+    @BeforeEach
+    void vaciarCache() {
+        cacheManager.getCacheNames().forEach(nombre -> cacheManager.getCache(nombre).clear());
     }
 }

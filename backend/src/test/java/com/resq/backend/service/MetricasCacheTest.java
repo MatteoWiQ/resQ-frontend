@@ -99,4 +99,5 @@ class MetricasCacheTest {
 
         verify(usuarios, times(2)).findByFechaRegistroBetween(any(), any());
     }
+    
 }
