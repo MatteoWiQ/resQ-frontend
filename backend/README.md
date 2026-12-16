@@ -172,6 +172,7 @@ No hace falta definirlas para desarrollar: todas tienen un valor por defecto.
 
 - [Paginación de reportes](docs/paginacion-reportes.md) (ST-01): `pagina` y `tamano`
   opcionales en los listados de reportes.
+- [Rendimiento y caché](docs/rendimiento.md) (ST-03): qué se cachea, expiración e invalidación.
 - [WebSocket](docs/websocket-contract.md): eventos en tiempo real del chat y notificaciones.
 
 ## Cuenta de administracion (demo)
