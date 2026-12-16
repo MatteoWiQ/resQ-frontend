@@ -179,6 +179,8 @@ public class OrganizacionService {
      * verificación y fecha de registro. El logo se reemplaza si se sube uno, se quita
      * con quitarLogo, o se deja igual si no viene ninguna de las dos cosas.
      */
+        // ST-03: editar la ficha cambia lo que muestra el directorio.
+    @CacheEvict(value = CacheConfig.ORGANIZACIONES_VERIFICADAS, allEntries = true)
     public Organizacion actualizar(Long idOrganizacion, OrganizacionRequestDTO solicitud,
                                    MultipartFile logo, boolean quitarLogo) {
         OrganizacionRequestDTO datos = normalizar(solicitud);
