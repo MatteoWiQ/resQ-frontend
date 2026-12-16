@@ -58,6 +58,8 @@ public class OrganizacionService {
      * Registra la organización en estado PENDIENTE_VERIFICACION y envía el correo de
      * confirmación. El correo es un efecto secundario: si falla, el registro se mantiene.
      */
+        // ST-03: una organizacion nueva cambia el directorio.
+    @CacheEvict(value = CacheConfig.ORGANIZACIONES_VERIFICADAS, allEntries = true)
     public OrganizacionRegistradaDTO registrar(OrganizacionRequestDTO solicitud, MultipartFile logo) {
         OrganizacionRequestDTO datos = normalizar(solicitud);
         validar(datos);
