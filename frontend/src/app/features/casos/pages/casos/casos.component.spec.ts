@@ -11,6 +11,7 @@ import { NotificacionService } from '../../../../core/services/notificacion.serv
 import { WebSocketService } from '../../../../core/services/websocket.service';
 import { Reporte } from '../../../../shared/models/reporte.model';
 import { webSocketServiceDoble } from '../../../../shared/testing/test-doubles';
+import { Pagina } from '../../../../shared/models/pagina.model';
 
 function caso(id: number, extra: Partial<Reporte> = {}): Reporte {
   return {
@@ -23,6 +24,18 @@ function caso(id: number, extra: Partial<Reporte> = {}): Reporte {
     fechaCreacion: '2026-11-12T10:00:00',
     latitud: -17.39 - id / 100,
     longitud: -66.15,
+    ...extra,
+  };
+}
+function pagina(casos: Reporte[], extra: Partial<Pagina<Reporte>> = {}): Pagina<Reporte> {
+  return {
+    contenido: casos,
+    pagina: 0,
+    tamano: 20,
+    totalElementos: casos.length,
+    totalPaginas: casos.length > 0 ? 1 : 0,
+    primera: true,
+    ultima: true,
     ...extra,
   };
 }
