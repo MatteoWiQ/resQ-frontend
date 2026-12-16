@@ -116,6 +116,10 @@ export class CasosComponent implements OnInit, AfterViewInit {
   readonly seleccionado = signal<number | null>(null);
   readonly resaltado = signal<number | null>(null);
   readonly mapaMovido = signal(false);
+    // ---- ST-04: paginacion
+  readonly total = signal(0);
+  readonly ultima = signal(true);
+  readonly cargandoMas = signal(false);
 
   readonly visibles = computed(() =>
     ordenar(
@@ -142,8 +146,14 @@ export class CasosComponent implements OnInit, AfterViewInit {
       this.zona() !== null,
   );
 
+  /** Filtros que se aplican en el navegador sobre los casos ya cargados. */
+  readonly hayFiltrosLocales = computed(
+    () => this.tipo() !== null || this.especie() !== null || this.distanciaMaxKm() !== null || this.zona() !== null,
+  );
+
+  /** ST-04: sin filtros locales se muestra el total del backend; con ellos, lo que queda visible. */
   readonly textoResultados = computed(() => {
-    const n = this.visibles().length;
+    const n = this.hayFiltrosLocales() ? this.visibles().length : this.total();
     return n === 1 ? this.translate.t('casos.resultados.uno') : this.translate.t('casos.resultados.varios', { n });
   });
 
