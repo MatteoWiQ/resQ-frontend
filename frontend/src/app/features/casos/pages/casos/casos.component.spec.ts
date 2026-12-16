@@ -284,4 +284,57 @@ describe('CasosComponent: lista + mapa (rediseño)', () => {
     expect(dom().querySelector('.casos-page')?.classList).toContain('solo-lista');
     expect(lista.getAttribute('aria-pressed')).toBe('true');
   });
+    // ============ ST-04: paginacion
+
+  it('pide la primera pagina de 20, ordenada por recientes', async () => {
+    await crear();
+    const req = responder([caso(1)]);
+
+    expect(req.request.params.get('pagina')).toBe('0');
+    expect(req.request.params.get('tamano')).toBe('20');
+    expect(req.request.params.get('orden')).toBe('RECIENTES');
+  });
+
+  it('muestra el total del backend y "Cargar mas" agrega la pagina siguiente sin repetir', async () => {
+    await crear();
+    pedido().flush(pagina([caso(1), caso(2)], { totalElementos: 3, totalPaginas: 2, ultima: false }));
+    fixture.detectChanges();
+
+    expect(dom().querySelector('.lista-total')?.textContent).toContain('3 casos');
+    dom().querySelector<HTMLButtonElement>('.cargar-mas button')!.click();
+
+    const req = pedido();
+    expect(req.request.params.get('pagina')).toBe('1');
+    req.flush(pagina([caso(2), caso(3)], { pagina: 1, totalElementos: 3, totalPaginas: 2, primera: false, ultima: true }));
+    fixture.detectChanges();
+
+    expect(titulos().length).toBe(3);
+    expect(dom().querySelector('.cargar-mas')).toBeNull();
+  });
+
+  it('doble clic en "Cargar mas" hace una sola peticion', async () => {
+    await crear();
+    pedido().flush(pagina([caso(1)], { totalElementos: 2, totalPaginas: 2, ultima: false }));
+    fixture.detectChanges();
+
+    const boton = dom().querySelector<HTMLButtonElement>('.cargar-mas button')!;
+    component.cargarMas();
+    component.cargarMas();
+    fixture.detectChanges();
+
+    expect(boton.disabled).toBe(true);
+    pedido().flush(pagina([caso(2)], { pagina: 1, totalElementos: 2, totalPaginas: 2, ultima: true }));
+  });
+
+  it('cambiar un filtro del backend vuelve a la primera pagina', async () => {
+    await crear();
+    pedido().flush(pagina([caso(1)], { totalElementos: 2, totalPaginas: 2, ultima: false }));
+    fixture.detectChanges();
+
+    component.cambiarEstado('RESUELTOS');
+    const req = pedido();
+    expect(req.request.params.get('pagina')).toBe('0');
+    expect(req.request.params.get('estado')).toBe('RESUELTO');
+    req.flush(pagina([]));
+  });
 });
