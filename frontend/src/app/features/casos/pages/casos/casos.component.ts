@@ -9,6 +9,7 @@ import {
   effect,
   inject,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -168,6 +169,10 @@ export class CasosComponent implements OnInit, AfterViewInit {
   private paginaActual = 0;
   private ultimaConsulta: { clave: ClaveEstado; texto: string; necesidad: TipoNecesidad | null } | null = null;
   private cargaMas: Subscription | null = null;
+    // ST-04: para actualizar solo los marcadores que cambian al resaltar o seleccionar.
+  private casosPorId = new Map<number, Reporte>();
+  private seleccionadoPintado: number | null = null;
+  private resaltadoPintado: number | null = null;
 
   constructor() {
     // En pantallas angostas se empieza por la lista; el mapa queda a un toque.
@@ -180,11 +185,17 @@ export class CasosComponent implements OnInit, AfterViewInit {
     }
 
     // Repinta los puntos cuando cambian los casos visibles, la seleccion o el resaltado.
+    // ST-04: los marcadores se rehacen solo cuando cambian los casos visibles...
     effect(() => {
       this.visibles();
-      this.seleccionado();
-      this.resaltado();
-      this.pintarPuntos();
+      untracked(() => this.pintarPuntos());
+    });
+
+    // ...y al resaltar o seleccionar solo cambia el icono de los marcadores afectados.
+    effect(() => {
+      const seleccionado = this.seleccionado();
+      const resaltado = this.resaltado();
+      untracked(() => this.actualizarIconos(seleccionado, resaltado));
     });
   }
 
@@ -436,6 +447,10 @@ export class CasosComponent implements OnInit, AfterViewInit {
     }
     this.capaPuntos.clearLayers();
     this.puntos.clear();
+    this.casosPorId.clear();
+    // Los iconos nuevos ya salen con la seleccion y el resaltado actuales.
+    this.seleccionadoPintado = this.seleccionado();
+    this.resaltadoPintado = this.resaltado();
     for (const caso of this.visibles()) {
       if (!tieneUbicacion(caso)) {
         continue;
@@ -453,9 +468,30 @@ export class CasosComponent implements OnInit, AfterViewInit {
       });
       punto.addTo(this.capaPuntos);
       this.puntos.set(caso.idReporte, punto);
+      this.casosPorId.set(caso.idReporte, caso);
     }
   }
-
+  /**
+   * ST-04: cambia el icono solo de los marcadores cuyo estado de seleccion o
+   * resaltado cambio (como mucho cuatro), en vez de rehacer todos.
+   */
+  private actualizarIconos(seleccionado: number | null, resaltado: number | null): void {
+    const afectados = new Set(
+      [this.seleccionadoPintado, this.resaltadoPintado, seleccionado, resaltado].filter(
+        (id): id is number => id !== null,
+      ),
+    );
+    for (const id of afectados) {
+      const punto = this.puntos.get(id);
+      const caso = this.casosPorId.get(id);
+      if (punto && caso) {
+        punto.setIcon(this.icono(caso));
+        punto.setZIndexOffset(id === seleccionado ? 1000 : 0);
+      }
+    }
+    this.seleccionadoPintado = seleccionado;
+    this.resaltadoPintado = resaltado;
+  }
   /** Centra el mapa en los casos visibles (o en la ciudad si no hay). */
   private ajustarMapa(): void {
     if (!this.mapa || this.zona()) {
