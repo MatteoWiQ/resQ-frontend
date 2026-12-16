@@ -337,4 +337,21 @@ describe('CasosComponent: lista + mapa (rediseño)', () => {
     expect(req.request.params.get('estado')).toBe('RESUELTO');
     req.flush(pagina([]));
   });
+    it('al pasar el mouse por una tarjeta no se rehacen los demas marcadores', async () => {
+    await crear();
+    responder([caso(1), caso(2)]);
+
+    const marcador = (texto: string) =>
+      Array.from(dom().querySelectorAll<HTMLElement>('.leaflet-marker-icon')).find((m) => m.textContent?.includes(texto));
+    const otroAntes = marcador('Caso 2');
+    expect(otroAntes).toBeDefined();
+
+    dom().querySelector<HTMLAnchorElement>('a.tarjeta-caso')!.dispatchEvent(new MouseEvent('mouseenter'));
+    fixture.detectChanges();
+
+    expect(dom().querySelectorAll('.leaflet-marker-icon').length).toBe(2);
+    expect(dom().querySelector('.punto-caso.resaltado')).not.toBeNull();
+    // Es el mismo elemento: solo cambio el icono del caso resaltado.
+    expect(marcador('Caso 2')).toBe(otroAntes);
+  });
 });
