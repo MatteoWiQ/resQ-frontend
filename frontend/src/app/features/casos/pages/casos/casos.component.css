@@ -592,3 +592,17 @@
     min-height: 44px;
   }
 }
+/* ST-04: "Cargar mas" al final de la lista */
+.casos-page .cargar-mas {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 0 1.5rem;
+}
+
+.casos-page .cargar-mas-texto {
+  margin: 0;
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
