@@ -87,6 +87,9 @@ public class MetricasService {
      * @throws IllegalArgumentException si falta una fecha, el periodo esta invertido o
      *                                  supera {@link #MAX_DIAS_PERIODO} dias.
      */
+    // ST-03: mismo periodo = mismo resultado durante el TTL (5 min). Un periodo
+    // invalido lanza excepcion y las excepciones no se cachean.
+    @Cacheable(value = CacheConfig.METRICAS, key = "#desde + '_' + #hasta")
     @Transactional(readOnly = true)
     public MetricasDTO calcular(LocalDate desde, LocalDate hasta) {
         validarPeriodo(desde, hasta);
