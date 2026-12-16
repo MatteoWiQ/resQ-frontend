@@ -167,6 +167,16 @@
           }
         </ul>
       }
+            @if (!cargando() && !error() && !ultima()) {
+        <div class="cargar-mas">
+          <p class="cargar-mas-texto">
+            {{ 'casos.paginacion.mostrando' | translate: { n: casos().length, total: total() } }}
+          </p>
+          <button type="button" class="boton-secundario" [disabled]="cargandoMas()" (click)="cargarMas()">
+            {{ (cargandoMas() ? 'casos.paginacion.cargando' : 'casos.paginacion.cargarMas') | translate }}
+          </button>
+        </div>
+      }
     </section>
 
     <!-- Mapa -->

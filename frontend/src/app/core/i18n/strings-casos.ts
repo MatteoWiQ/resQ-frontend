@@ -44,6 +44,11 @@ export const casosEs = {
     enZona: 'en esta zona',
     quitarZona: 'Ver todos',
   },
+    paginacion: {
+    cargarMas: 'Cargar más casos',
+    cargando: 'Cargando...',
+    mostrando: 'Mostrando {{n}} de {{total}}',
+  },
   insignias: {
     urgente: 'Urgente',
     activo: 'Activo',
