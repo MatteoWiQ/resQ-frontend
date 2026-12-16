@@ -121,6 +121,8 @@ export class CasosComponent implements OnInit, AfterViewInit {
   readonly total = signal(0);
   readonly ultima = signal(true);
   readonly cargandoMas = signal(false);
+    /** ST-04: fotos que no cargaron (404); la tarjeta muestra el icono en su lugar. */
+  readonly fotosRotas = signal<ReadonlySet<number>>(new Set());
 
   readonly visibles = computed(() =>
     ordenar(
@@ -382,6 +384,9 @@ export class CasosComponent implements OnInit, AfterViewInit {
 
   resaltar(idReporte: number | null): void {
     this.resaltado.set(idReporte);
+  }
+    marcarFotoRota(idReporte: number): void {
+    this.fotosRotas.update((rotas) => new Set(rotas).add(idReporte));
   }
 
   insignia(caso: Reporte): Insignia {
