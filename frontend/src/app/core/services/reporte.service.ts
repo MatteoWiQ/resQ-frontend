@@ -15,6 +15,7 @@ import {
   TipoNecesidad,
 } from '../../shared/models/reporte.model';
 import { OrdenReporte } from '../../shared/constants/gestion-reportes';
+import { Pagina, TAMANO_PAGINA_CASOS } from '../../shared/models/pagina.model';
 
 export interface ConsultaReportes {
   busqueda?: string;
