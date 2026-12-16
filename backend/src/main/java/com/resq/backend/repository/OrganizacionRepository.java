@@ -1,6 +1,8 @@
 package com.resq.backend.repository;
 
+import com.resq.backend.config.CacheConfig;
 import com.resq.backend.entity.Organizacion;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -20,6 +22,9 @@ public interface OrganizacionRepository extends JpaRepository<Organizacion, Long
     boolean existsByEmailIgnoreCase(String email);
 
     // HU-29: el directorio solo expone organizaciones verificadas por un administrador.
+    // ST-03: es publica y cambia poco. Se cachea aca (y no en el servicio) para que
+    // los filtros por tipo, zona y nombre se sigan aplicando sobre la lista cacheada.
+    @Cacheable(CacheConfig.ORGANIZACIONES_VERIFICADAS)
     List<Organizacion> findByEstadoVerificacion(String estadoVerificacion);
 
     // HU-34: organizaciones que ya existian al cierre de un periodo.
