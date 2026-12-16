@@ -38,6 +38,21 @@ export class ReporteService {
       params: ReporteService.construirParams(estados, consulta),
     });
   }
+    /**
+   * ST-04: misma consulta que obtenerTodos, pero paginada en el backend (ST-01).
+   * Los filtros (estado, busqueda, orden, necesidad) viajan igual que antes.
+   */
+  obtenerPagina(
+    estados?: EstadoReporte | EstadoReporte[] | null,
+    consulta?: ConsultaReportes,
+    pagina = 0,
+    tamano = TAMANO_PAGINA_CASOS,
+  ): Observable<Pagina<Reporte>> {
+    const params = ReporteService.construirParams(estados, consulta)
+      .set('pagina', pagina)
+      .set('tamano', tamano);
+    return this.http.get<Pagina<Reporte>>(this.baseUrl, { params });
+  }
 
   /**
    * El backend espera una lista separada por comas, por ejemplo
