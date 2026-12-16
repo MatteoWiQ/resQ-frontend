@@ -12,7 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Subject, catchError, debounceTime, distinctUntilChanged, map, of, switchMap, tap } from 'rxjs';
+import { Subject, Subscription, catchError, debounceTime, distinctUntilChanged, map, of, switchMap, tap } from 'rxjs';
 import * as L from 'leaflet';
 
 import { Router, RouterLink } from '@angular/router';
@@ -47,6 +47,7 @@ import {
   aplicarFiltros,
   ordenar,
 } from '../../casos-filtros';
+import { Pagina } from '../../../../shared/models/pagina.model';
 
 export type Vista = 'lista' | 'listaMapa';
 
