@@ -127,7 +127,7 @@ describe('CasosComponent: lista + mapa (rediseño)', () => {
     const req = pedido();
     expect(req.request.params.get('necesidad')).toBe('VETERINARIO');
     expect(req.request.params.get('estado')).toBe('PENDIENTE,EN_PROCESO');
-    req.flush([]);
+    req.flush(pagina([]));
   });
 
   it('cambiar el estado vuelve a pedir al backend', async () => {
@@ -152,7 +152,7 @@ describe('CasosComponent: lista + mapa (rediseño)', () => {
 
     const req = pedido();
     expect(req.request.params.get('busqueda')).toBe('perro');
-    req.flush([]);
+    req.flush(pagina([]));
   });
 
   it('el tipo de caso filtra en el navegador sin volver a pedir', async () => {
