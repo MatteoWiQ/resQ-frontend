@@ -172,6 +172,8 @@ No hace falta definirlas para desarrollar: todas tienen un valor por defecto.
 
 - [Paginación de reportes](docs/paginacion-reportes.md) (ST-01): `pagina` y `tamano`
   opcionales en los listados de reportes.
+- [Almacenamiento de archivos](docs/almacenamiento-archivos.md) (ST-02): fotos y adjuntos
+  en la base de datos, configuración y costos.
 - [WebSocket](docs/websocket-contract.md): eventos en tiempo real del chat y notificaciones.
 
 ## Cuenta de administracion (demo)
