@@ -75,7 +75,6 @@ public class AlmacenBaseDatos implements AlmacenArchivos {
             case "png" -> "image/png";
             case "webp" -> "image/webp";
             case "gif" -> "image/gif";
-            case "pdf" -> "application/pdf";
             default -> "application/octet-stream";
         };
     }
