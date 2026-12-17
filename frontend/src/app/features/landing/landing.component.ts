@@ -47,11 +47,13 @@ export class LandingComponent implements OnInit {
   readonly organizaciones = signal<OrganizacionPublica[]>([]);
 
   ngOnInit(): void {
+    // ST-04: el Inicio muestra 5 casos en el carrusel y 3 urgentes; con la primera
+    // pagina de los mas recientes alcanza, sin traer todos los casos.
     this.reporteService
-      .obtenerTodos(['PENDIENTE', 'EN_PROCESO'])
+      .obtenerPagina(['PENDIENTE', 'EN_PROCESO'], { orden: 'RECIENTES' })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (reportes) => this.casos.set(casosAbiertos(reportes)),
+         next: (pagina) => this.casos.set(casosAbiertos(pagina.contenido)),
         // Sin casos el carrusel muestra su mensaje y la seccion de urgentes se oculta.
         error: () => this.casos.set([]),
       });

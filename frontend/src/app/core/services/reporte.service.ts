@@ -15,6 +15,7 @@ import {
   TipoNecesidad,
 } from '../../shared/models/reporte.model';
 import { OrdenReporte } from '../../shared/constants/gestion-reportes';
+import { Pagina, TAMANO_PAGINA_CASOS } from '../../shared/models/pagina.model';
 
 export interface ConsultaReportes {
   busqueda?: string;
@@ -36,6 +37,21 @@ export class ReporteService {
     return this.http.get<Reporte[]>(this.baseUrl, {
       params: ReporteService.construirParams(estados, consulta),
     });
+  }
+    /**
+   * ST-04: misma consulta que obtenerTodos, pero paginada en el backend (ST-01).
+   * Los filtros (estado, busqueda, orden, necesidad) viajan igual que antes.
+   */
+  obtenerPagina(
+    estados?: EstadoReporte | EstadoReporte[] | null,
+    consulta?: ConsultaReportes,
+    pagina = 0,
+    tamano = TAMANO_PAGINA_CASOS,
+  ): Observable<Pagina<Reporte>> {
+    const params = ReporteService.construirParams(estados, consulta)
+      .set('pagina', pagina)
+      .set('tamano', tamano);
+    return this.http.get<Pagina<Reporte>>(this.baseUrl, { params });
   }
 
   /**

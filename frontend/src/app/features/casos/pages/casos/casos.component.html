@@ -142,8 +142,10 @@
                 (blur)="resaltar(null)"
               >
                 <span class="tarjeta-caso-foto">
-                  @if (caso.fotoUrl) {
-                    <img [src]="caso.fotoUrl" alt="" loading="lazy" />
+                  @if (caso.fotoUrl && !fotosRotas().has(caso.idReporte)) {
+                    <!-- ST-04: tamano fijo (sin saltos de diseno), carga diferida y decodificacion en segundo plano -->
+                    <img [src]="caso.fotoUrl" alt="" loading="lazy" decoding="async" width="112" height="112"
+                         (error)="marcarFotoRota(caso.idReporte)" />
                   } @else {
                     <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
                          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -166,6 +168,16 @@
             </li>
           }
         </ul>
+      }
+            @if (!cargando() && !error() && !ultima()) {
+        <div class="cargar-mas">
+          <p class="cargar-mas-texto">
+            {{ 'casos.paginacion.mostrando' | translate: { n: casos().length, total: total() } }}
+          </p>
+          <button type="button" class="boton-secundario" [disabled]="cargandoMas()" (click)="cargarMas()">
+            {{ (cargandoMas() ? 'casos.paginacion.cargando' : 'casos.paginacion.cargarMas') | translate }}
+          </button>
+        </div>
       }
     </section>
 
