@@ -16,6 +16,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import com.resq.backend.config.CacheConfig;
+import org.springframework.cache.annotation.CacheEvict;
 
 import java.util.Comparator;
 import java.util.List;
@@ -56,6 +58,8 @@ public class OrganizacionService {
      * Registra la organización en estado PENDIENTE_VERIFICACION y envía el correo de
      * confirmación. El correo es un efecto secundario: si falla, el registro se mantiene.
      */
+        // ST-03: una organizacion nueva cambia el directorio.
+    @CacheEvict(value = CacheConfig.ORGANIZACIONES_VERIFICADAS, allEntries = true)
     public OrganizacionRegistradaDTO registrar(OrganizacionRequestDTO solicitud, MultipartFile logo) {
         OrganizacionRequestDTO datos = normalizar(solicitud);
         validar(datos);
@@ -175,6 +179,8 @@ public class OrganizacionService {
      * verificación y fecha de registro. El logo se reemplaza si se sube uno, se quita
      * con quitarLogo, o se deja igual si no viene ninguna de las dos cosas.
      */
+        // ST-03: editar la ficha cambia lo que muestra el directorio.
+    @CacheEvict(value = CacheConfig.ORGANIZACIONES_VERIFICADAS, allEntries = true)
     public Organizacion actualizar(Long idOrganizacion, OrganizacionRequestDTO solicitud,
                                    MultipartFile logo, boolean quitarLogo) {
         OrganizacionRequestDTO datos = normalizar(solicitud);

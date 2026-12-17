@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.CacheControl;
 
 import java.time.LocalDate;
 import java.util.Map;
@@ -41,7 +42,10 @@ public class MetricasController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta) {
         logger.info("Consultando metricas del periodo {} a {}", desde, hasta);
         try {
-            return ResponseEntity.ok(metricasService.calcular(desde, hasta));
+                        // ST-03: datos del administrador: ni el navegador ni el proxy de Netlify los guardan.
+            return ResponseEntity.ok()
+                    .cacheControl(CacheControl.noStore())
+                    .body(metricasService.calcular(desde, hasta));
         } catch (IllegalArgumentException periodoInvalido) {
             logger.warn("Periodo de metricas invalido: {}", periodoInvalido.getMessage());
             return ResponseEntity.badRequest()
