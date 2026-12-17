@@ -1,10 +1,13 @@
 package com.resq.backend.service;
 
 import com.resq.backend.exception.FotoInvalidaException;
+import com.resq.backend.service.almacenamiento.AlmacenArchivos;
+import com.resq.backend.service.almacenamiento.AlmacenDisco;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.PathResource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -13,15 +16,16 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.regex.Pattern;
 
 /**
- * HU-10: guarda las fotografías de los reportes en disco.
+ * HU-10: guarda las fotografías de los reportes (y los logos de organizaciones
+ * y las fotos del chat del caso).
+ *
+ * ST-02: los bytes se guardan en el {@link AlmacenArchivos} configurado (la base
+ * de datos en produccion), en el espacio {@link AlmacenArchivos#REPORTES}.
  *
  * El formato se valida por el contenido real del archivo (firma de bytes) y no
  * por la extensión ni por el Content-Type que manda el cliente, porque ambos
@@ -61,14 +65,19 @@ public class FotoStorageService {
     private static final Pattern NOMBRE_VALIDO =
             Pattern.compile("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(jpg|png|webp)$");
 
-    private final Path directorio;
+    private final AlmacenArchivos almacen;
     private final long maxBytes;
 
-    public FotoStorageService(
-            @Value("${resq.fotos.directorio:uploads/reportes}") String directorio,
-            @Value("${resq.fotos.max-bytes:5242880}") long maxBytes) {
-        this.directorio = Paths.get(directorio).toAbsolutePath().normalize();
+    @Autowired
+    public FotoStorageService(AlmacenArchivos almacen,
+                              @Value("${resq.fotos.max-bytes:5242880}") long maxBytes) {
+        this.almacen = almacen;
         this.maxBytes = maxBytes;
+    }
+
+    /** Guarda en una carpeta del disco; lo usan las pruebas y el modo {@code disco}. */
+    public FotoStorageService(String directorio, long maxBytes) {
+        this(AlmacenDisco.de(AlmacenArchivos.REPORTES, directorio), maxBytes);
     }
 
     /** Valida y guarda la foto. Devuelve el nombre de archivo generado. */
@@ -94,15 +103,12 @@ public class FotoStorageService {
                         "Formato no permitido. Usa una imagen JPG, PNG o WEBP");
             });
 
-            Files.createDirectories(directorio);
             String nombre = UUID.randomUUID() + "." + formato.getExtension();
-            try (InputStream in = archivo.getInputStream()) {
-                Files.copy(in, directorio.resolve(nombre));
-            }
+            almacen.guardar(AlmacenArchivos.REPORTES, nombre, archivo.getBytes(), formato.getContentType());
             logger.info("Foto almacenada como {} ({} bytes, formato {})", nombre, archivo.getSize(), formato);
             return nombre;
         } catch (IOException e) {
-            logger.error("No se pudo guardar la fotografia en {}", directorio, e);
+            logger.error("No se pudo guardar la fotografia", e);
             throw new UncheckedIOException("No se pudo guardar la fotografía", e);
         }
     }
@@ -112,14 +118,16 @@ public class FotoStorageService {
         if (nombre == null || !NOMBRE_VALIDO.matcher(nombre).matches()) {
             return Optional.empty();
         }
-        Path ruta = directorio.resolve(nombre).normalize();
-        if (!ruta.startsWith(directorio) || !Files.isReadable(ruta)) {
-            return Optional.empty();
-        }
         String contentType = nombre.endsWith(".png") ? Formato.PNG.getContentType()
                 : nombre.endsWith(".webp") ? Formato.WEBP.getContentType()
                 : Formato.JPEG.getContentType();
-        return Optional.of(new FotoAlmacenada(new PathResource(ruta), contentType));
+        try {
+            return almacen.leer(AlmacenArchivos.REPORTES, nombre)
+                    .map(datos -> new FotoAlmacenada(new ByteArrayResource(datos), contentType));
+        } catch (IOException e) {
+            logger.error("No se pudo leer la foto {}", nombre, e);
+            return Optional.empty();
+        }
     }
 
     /** Borra la foto guardada si existe. Nunca toca archivos fuera del directorio de fotos. */
@@ -127,13 +135,9 @@ public class FotoStorageService {
         if (nombre == null || !NOMBRE_VALIDO.matcher(nombre).matches()) {
             return;
         }
-        Path ruta = directorio.resolve(nombre).normalize();
-        if (!ruta.startsWith(directorio)) {
-            return;
-        }
         try {
-            Files.deleteIfExists(ruta);
-        } catch (IOException ignorado) {
+            almacen.eliminar(AlmacenArchivos.REPORTES, nombre);
+        } catch (IOException | RuntimeException ignorado) {
             // La falta de borrado no debe hacer fallar una edición: si el archivo
             // queda huérfano, es un problema menor frente a perder el cambio.
             logger.warn("No se pudo borrar la foto {}: queda huerfana", nombre, ignorado);

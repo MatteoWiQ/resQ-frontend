@@ -1,9 +1,12 @@
 package com.resq.backend.service;
 
+import com.resq.backend.service.almacenamiento.AlmacenArchivos;
+import com.resq.backend.service.almacenamiento.AlmacenDisco;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.PathResource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -11,10 +14,6 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
@@ -37,14 +36,24 @@ public class AdjuntoMensajeStorageService {
     public record AdjuntoCargado(Resource recurso, String contentType, boolean imagen) {
     }
 
-    private final Path directorio;
+    private final AlmacenArchivos almacen;
     private final long maxBytes;
 
-    public AdjuntoMensajeStorageService(
-            @Value("${resq.mensajes.directorio:uploads/mensajes}") String directorio,
-            @Value("${resq.mensajes.max-bytes:5242880}") long maxBytes) {
-        this.directorio = Paths.get(directorio).toAbsolutePath().normalize();
+    /**
+     * ST-02: los bytes van al {@link AlmacenArchivos} configurado (la base de datos
+     * en produccion), en el espacio {@link AlmacenArchivos#MENSAJES}. La descarga
+     * sigue restringida a emisor y receptor en {@code ConversacionController}.
+     */
+    @Autowired
+    public AdjuntoMensajeStorageService(AlmacenArchivos almacen,
+                                        @Value("${resq.mensajes.max-bytes:5242880}") long maxBytes) {
+        this.almacen = almacen;
         this.maxBytes = maxBytes;
+    }
+
+    /** Guarda en una carpeta del disco; lo usan las pruebas y el modo {@code disco}. */
+    public AdjuntoMensajeStorageService(String directorio, long maxBytes) {
+        this(AlmacenDisco.de(AlmacenArchivos.MENSAJES, directorio), maxBytes);
     }
 
     public AdjuntoGuardado guardar(MultipartFile archivo) {
@@ -61,12 +70,9 @@ public class AdjuntoMensajeStorageService {
         String nombre = UUID.randomUUID() + "." + extension;
 
         try {
-            Files.createDirectories(directorio);
-            try (InputStream in = archivo.getInputStream()) {
-                Files.copy(in, directorio.resolve(nombre));
-            }
+            almacen.guardar(AlmacenArchivos.MENSAJES, nombre, archivo.getBytes(), contentTypeDe(extension));
         } catch (IOException e) {
-            logger.error("No se pudo guardar el adjunto en {}", directorio, e);
+            logger.error("No se pudo guardar el adjunto {}", nombre, e);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
                     "No se pudo guardar el archivo adjunto");
         }
@@ -78,14 +84,16 @@ public class AdjuntoMensajeStorageService {
         if (nombre == null || !NOMBRE_VALIDO.matcher(nombre).matches()) {
             return Optional.empty();
         }
-        Path ruta = directorio.resolve(nombre).normalize();
-        if (!ruta.startsWith(directorio) || !Files.isReadable(ruta)) {
-            return Optional.empty();
-        }
         String extension = extensionDe(nombre);
         boolean imagen = esImagen(extension);
         String contentType = contentTypeDe(extension);
-        return Optional.of(new AdjuntoCargado(new PathResource(ruta), contentType, imagen));
+        try {
+            return almacen.leer(AlmacenArchivos.MENSAJES, nombre)
+                    .map(datos -> new AdjuntoCargado(new ByteArrayResource(datos), contentType, imagen));
+        } catch (IOException e) {
+            logger.error("No se pudo leer el adjunto {}", nombre, e);
+            return Optional.empty();
+        }
     }
 
     public static boolean esImagen(String extension) {

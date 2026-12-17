@@ -10,6 +10,7 @@ import { NotificacionService } from '../../core/services/notificacion.service';
 import { WebSocketService } from '../../core/services/websocket.service';
 import { Reporte } from '../../shared/models/reporte.model';
 import { webSocketServiceDoble } from '../../shared/testing/test-doubles';
+import { Pagina } from '../../shared/models/pagina.model';
 
 function reporte(id: number, estado: Reporte['estado'], fechaCreacion: string): Reporte {
   return {
@@ -47,10 +48,23 @@ describe('LandingComponent (rediseño del Inicio)', () => {
     fixture.detectChanges();
   }
 
-  function responder(reportes: Reporte[], organizaciones: unknown[] = []): void {
+   function responder(reportes: Reporte[], organizaciones: unknown[] = []): void {
     const req = httpMock.expectOne((r) => r.url === '/api/reportes');
     expect(req.request.params.get('estado')).toBe('PENDIENTE,EN_PROCESO');
-    req.flush(reportes);
+    // ST-04: el Inicio pide solo la primera pagina de los mas recientes.
+    expect(req.request.params.get('pagina')).toBe('0');
+    expect(req.request.params.get('tamano')).toBe('20');
+    expect(req.request.params.get('orden')).toBe('RECIENTES');
+    const pagina: Pagina<Reporte> = {
+      contenido: reportes,
+      pagina: 0,
+      tamano: 20,
+      totalElementos: reportes.length,
+      totalPaginas: reportes.length > 0 ? 1 : 0,
+      primera: true,
+      ultima: true,
+    };
+    req.flush(pagina);
     httpMock.expectOne('/api/organizaciones/publicas').flush(organizaciones);
     fixture.detectChanges();
   }

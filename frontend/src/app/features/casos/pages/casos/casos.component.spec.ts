@@ -11,6 +11,7 @@ import { NotificacionService } from '../../../../core/services/notificacion.serv
 import { WebSocketService } from '../../../../core/services/websocket.service';
 import { Reporte } from '../../../../shared/models/reporte.model';
 import { webSocketServiceDoble } from '../../../../shared/testing/test-doubles';
+import { Pagina } from '../../../../shared/models/pagina.model';
 
 function caso(id: number, extra: Partial<Reporte> = {}): Reporte {
   return {
@@ -23,6 +24,18 @@ function caso(id: number, extra: Partial<Reporte> = {}): Reporte {
     fechaCreacion: '2026-11-12T10:00:00',
     latitud: -17.39 - id / 100,
     longitud: -66.15,
+    ...extra,
+  };
+}
+function pagina(casos: Reporte[], extra: Partial<Pagina<Reporte>> = {}): Pagina<Reporte> {
+  return {
+    contenido: casos,
+    pagina: 0,
+    tamano: 20,
+    totalElementos: casos.length,
+    totalPaginas: casos.length > 0 ? 1 : 0,
+    primera: true,
+    ultima: true,
     ...extra,
   };
 }
@@ -59,7 +72,7 @@ describe('CasosComponent: lista + mapa (rediseño)', () => {
 
   function responder(casos: Reporte[]): TestRequest {
     const req = pedido();
-    req.flush(casos);
+    req.flush(pagina(casos));
     fixture.detectChanges();
     return req;
   }
@@ -114,7 +127,7 @@ describe('CasosComponent: lista + mapa (rediseño)', () => {
     const req = pedido();
     expect(req.request.params.get('necesidad')).toBe('VETERINARIO');
     expect(req.request.params.get('estado')).toBe('PENDIENTE,EN_PROCESO');
-    req.flush([]);
+    req.flush(pagina([]));
   });
 
   it('cambiar el estado vuelve a pedir al backend', async () => {
@@ -139,7 +152,7 @@ describe('CasosComponent: lista + mapa (rediseño)', () => {
 
     const req = pedido();
     expect(req.request.params.get('busqueda')).toBe('perro');
-    req.flush([]);
+    req.flush(pagina([]));
   });
 
   it('el tipo de caso filtra en el navegador sin volver a pedir', async () => {
@@ -270,5 +283,75 @@ describe('CasosComponent: lista + mapa (rediseño)', () => {
 
     expect(dom().querySelector('.casos-page')?.classList).toContain('solo-lista');
     expect(lista.getAttribute('aria-pressed')).toBe('true');
+  });
+    // ============ ST-04: paginacion
+
+  it('pide la primera pagina de 20, ordenada por recientes', async () => {
+    await crear();
+    const req = responder([caso(1)]);
+
+    expect(req.request.params.get('pagina')).toBe('0');
+    expect(req.request.params.get('tamano')).toBe('20');
+    expect(req.request.params.get('orden')).toBe('RECIENTES');
+  });
+
+  it('muestra el total del backend y "Cargar mas" agrega la pagina siguiente sin repetir', async () => {
+    await crear();
+    pedido().flush(pagina([caso(1), caso(2)], { totalElementos: 3, totalPaginas: 2, ultima: false }));
+    fixture.detectChanges();
+
+    expect(dom().querySelector('.lista-total')?.textContent).toContain('3 casos');
+    dom().querySelector<HTMLButtonElement>('.cargar-mas button')!.click();
+
+    const req = pedido();
+    expect(req.request.params.get('pagina')).toBe('1');
+    req.flush(pagina([caso(2), caso(3)], { pagina: 1, totalElementos: 3, totalPaginas: 2, primera: false, ultima: true }));
+    fixture.detectChanges();
+
+    expect(titulos().length).toBe(3);
+    expect(dom().querySelector('.cargar-mas')).toBeNull();
+  });
+
+  it('doble clic en "Cargar mas" hace una sola peticion', async () => {
+    await crear();
+    pedido().flush(pagina([caso(1)], { totalElementos: 2, totalPaginas: 2, ultima: false }));
+    fixture.detectChanges();
+
+    const boton = dom().querySelector<HTMLButtonElement>('.cargar-mas button')!;
+    component.cargarMas();
+    component.cargarMas();
+    fixture.detectChanges();
+
+    expect(boton.disabled).toBe(true);
+    pedido().flush(pagina([caso(2)], { pagina: 1, totalElementos: 2, totalPaginas: 2, ultima: true }));
+  });
+
+  it('cambiar un filtro del backend vuelve a la primera pagina', async () => {
+    await crear();
+    pedido().flush(pagina([caso(1)], { totalElementos: 2, totalPaginas: 2, ultima: false }));
+    fixture.detectChanges();
+
+    component.cambiarEstado('RESUELTOS');
+    const req = pedido();
+    expect(req.request.params.get('pagina')).toBe('0');
+    expect(req.request.params.get('estado')).toBe('RESUELTO');
+    req.flush(pagina([]));
+  });
+    it('al pasar el mouse por una tarjeta no se rehacen los demas marcadores', async () => {
+    await crear();
+    responder([caso(1), caso(2)]);
+
+    const marcador = (texto: string) =>
+      Array.from(dom().querySelectorAll<HTMLElement>('.leaflet-marker-icon')).find((m) => m.textContent?.includes(texto));
+    const otroAntes = marcador('Caso 2');
+    expect(otroAntes).toBeDefined();
+
+    dom().querySelector<HTMLAnchorElement>('a.tarjeta-caso')!.dispatchEvent(new MouseEvent('mouseenter'));
+    fixture.detectChanges();
+
+    expect(dom().querySelectorAll('.leaflet-marker-icon').length).toBe(2);
+    expect(dom().querySelector('.punto-caso.resaltado')).not.toBeNull();
+    // Es el mismo elemento: solo cambio el icono del caso resaltado.
+    expect(marcador('Caso 2')).toBe(otroAntes);
   });
 });
